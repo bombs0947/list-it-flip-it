@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List It & Flip It — Your Stuff, Sold.</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --hot-pink: #FF2D87;
+    --electric-yellow: #FFE135;
+    --deep-plum: #1A0A2E;
+    --soft-lavender: #C8A2F0;
+    --mint: #7BFFCE;
+    --cream: #FFF8F0;
+    --coral: #FF6B5A;
+    --glass: rgba(255,255,255,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--deep-plum);
+    color: var(--cream);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── GRAIN OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── FLOATING BLOBS ── */
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.3;
+    animation: floaty 12s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--hot-pink); top: -10%; left: -5%; animation-duration: 14s; }
+  .blob-2 { width: 400px; height: 400px; background: var(--soft-lavender); bottom: 10%; right: -5%; animation-duration: 18s; animation-delay: -4s; }
+  .blob-3 { width: 300px; height: 300px; background: var(--mint); top: 50%; left: 40%; animation-duration: 16s; animation-delay: -8s; opacity: 0.15; }
+
+  @keyframes floaty {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, -30px) scale(1.15); }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--hot-pink);
+    color: white;
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.9rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 30px;
+    transform: rotate(-3deg);
+    margin-bottom: 1.5rem;
+    animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+  }
+
+  .hero h1 .highlight {
+    color: var(--electric-yellow);
+    font-style: italic;
+    position: relative;
+  }
+
+  .hero h1 .highlight::after {
+    content: '';
+    position: absolute;
+    bottom: 0.05em;
+    left: -2%;
+    width: 104%;
+    height: 0.15em;
+    background: var(--hot-pink);
+    border-radius: 4px;
+    transform: rotate(-1deg);
+  }
+
+  .hero p {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    max-width: 580px;
+    line-height: 1.6;
+    color: var(--soft-lavender);
+    animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+  }
+
+  .hero-cta {
+    margin-top: 2.5rem;
+    animation: slideUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 1rem 2.5rem;
+    border-radius: 60px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: none;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: var(--hot-pink);
+    color: white;
+    box-shadow: 0 4px 30px rgba(255, 45, 135, 0.4);
+  }
+  .btn-primary:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 8px 40px rgba(255, 45, 135, 0.6);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--cream);
+    border: 2px solid rgba(255,255,255,0.25);
+    margin-left: 1rem;
+  }
+  .btn-ghost:hover {
+    border-color: var(--electric-yellow);
+    color: var(--electric-yellow);
+    transform: translateY(-3px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: bounce 2s infinite 2s;
+    color: var(--soft-lavender);
+    font-size: 1.5rem;
+    opacity: 0.5;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(10px); }
+  }
+
+  /* ── SECTION WRAPPER ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 2rem;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Permanent Marker', cursive;
+    color: var(--hot-pink);
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin-bottom: 1rem;
+  }
+
+  .section-subtitle {
+    color: var(--soft-lavender);
+    font-size: 1.1rem;
+    max-width: 600px;
+    line-height: 1.6;
+    margin-bottom: 3rem;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .step-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .step-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--hot-pink);
+    box-shadow: 0 20px 60px rgba(255, 45, 135, 0.15);
+  }
+
+  .step-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(255,255,255,0.05);
+    position: absolute;
+    top: -0.2rem;
+    right: 1rem;
+    line-height: 1;
+  }
+
+  .step-emoji {
+    font-size: 2.2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .step-card h3 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+
+  .step-card p {
+    color: var(--soft-lavender);
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* ── PRICING ── */
+  .pricing-section { background: rgba(255,255,255,0.02); border-radius: 30px; margin: 0 1rem; }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .price-card {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .price-card.featured {
+    border-color: var(--hot-pink);
+    background: linear-gradient(135deg, rgba(255,45,135,0.12), rgba(200,162,240,0.08));
+  }
+
+  .price-card.featured::before {
+    content: 'MOST COMMON';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--hot-pink);
+    color: white;
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.7rem;
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  .price-card:hover {
+    transform: translateY(-6px) scale(1.02);
+  }
+
+  .price-range {
+    color: var(--soft-lavender);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .price-rate {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--electric-yellow);
+    line-height: 1;
+  }
+
+  .price-rate span {
+    font-size: 1.5rem;
+    color: var(--soft-lavender);
+  }
+
+  .price-desc {
+    color: var(--soft-lavender);
+    font-size: 0.9rem;
+    margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .price-note {
+    text-align: center;
+    color: var(--soft-lavender);
+    font-size: 0.95rem;
+    font-style: italic;
+    padding: 1.2rem 1.5rem;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    border-left: 3px solid var(--hot-pink);
+  }
+
+  /* ── SASS QUOTES ── */
+  .sass-banner {
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .sass-banner blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-style: italic;
+    color: var(--electric-yellow);
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.4;
+  }
+
+  .sass-banner blockquote::before { content: '\201C'; }
+  .sass-banner blockquote::after { content: '\201D'; }
+
+  /* ── FAQ ── */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .faq-item {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .faq-item:hover { border-color: rgba(255,255,255,0.15); }
+
+  .faq-q {
+    padding: 1.25rem 1.5rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 1.05rem;
+    user-select: none;
+  }
+
+  .faq-q::after {
+    content: '+';
+    font-size: 1.5rem;
+    color: var(--hot-pink);
+    transition: transform 0.3s;
+    flex-shrink: 0;
+    margin-left: 1rem;
+  }
+
+  .faq-item.open .faq-q::after { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.3s;
+  }
+
+  .faq-item.open .faq-a {
+    max-height: 200px;
+    padding: 0 1.5rem 1.25rem;
+  }
+
+  .faq-a p {
+    color: var(--soft-lavender);
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  /* ── CTA BOTTOM ── */
+  .cta-bottom {
+    text-align: center;
+    padding: 5rem 2rem 6rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-bottom h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    margin-bottom: 1rem;
+  }
+
+  .cta-bottom p {
+    color: var(--soft-lavender);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: rgba(200,162,240,0.4);
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes popIn {
+    0% { opacity: 0; transform: rotate(-3deg) scale(0.5); }
+    100% { opacity: 1; transform: rotate(-3deg) scale(1); }
+  }
+
+  @keyframes slideUp {
+    0% { opacity: 0; transform: translateY(40px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .hero-cta { display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+    .btn-ghost { margin-left: 0; }
+    .step-card, .price-card { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- ═══════ HERO ═══════ -->
+<header class="hero">
+  <div class="badge">✨ Yes, I'll sell your stuff</div>
+  <h1>List It.<br><span class="highlight">Flip It.</span></h1>
+  <p>You've got things collecting dust. I've got the skills to turn them into cash. Hand it over, sit back, and watch the magic happen.</p>
+  <div class="hero-cta">
+    <a href="#pricing" class="btn btn-primary">See My Rates</a>
+    <a href="#how" class="btn btn-ghost">How It Works</a>
+  </div>
+  <div class="scroll-hint">↓</div>
+</header>
+
+<!-- ═══════ HOW IT WORKS ═══════ -->
+<section id="how">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">The Process</p>
+      <h2 class="section-title">Easy as 1-2-3-<em>sold</em></h2>
+      <p class="section-subtitle">You do the hardest part — deciding to let go. I handle literally everything else.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card reveal">
+        <span class="step-number">01</span>
+        <span class="step-emoji">📦</span>
+        <h3>Hand It Over</h3>
+        <p>Drop off your items or I'll come pick them up. Clothes, electronics, furniture, collectibles — if it has value, I'm interested.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">02</span>
+        <span class="step-emoji">📸</span>
+        <h3>I Make It Look Good</h3>
+        <p>Professional photos, killer descriptions, smart pricing. Your dusty gadget is about to look like a runway model.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">03</span>
+        <span class="step-emoji">🛒</span>
+        <h3>Listed & Promoted</h3>
+        <p>Posted across all the right platforms — eBay, Facebook Marketplace, Poshmark, you name it. I handle the buyer chats too.</p>
+      </div>
+      <div class="step-card reveal">
+        <span class="step-number">04</span>
+        <span class="step-emoji">💰</span>
+        <h3>You Get Paid</h3>
+        <p>Item sells, I ship it out, you get your cut within 7 days. That's it. That's the whole thing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ SASS BANNER ═══════ -->
+<div class="sass-banner reveal">
+  <blockquote>Your clutter is my canvas. Your junk drawer is my goldmine.</blockquote>
+</div>
+
+<!-- ═══════ PRICING ═══════ -->
+<section id="pricing" class="pricing-section">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">The Rates</p>
+      <h2 class="section-title">Fair, transparent, & worth it</h2>
+      <p class="section-subtitle">I only get paid when your stuff sells. No upfront costs, no hidden fees, no nonsense.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="price-card reveal">
+        <p class="price-range">Items Under $50</p>
+        <p class="price-rate">40<span>%</span></p>
+        <p class="price-desc">Small stuff, big effort. Photos, listings, and buyer wrangling all take the same time whether it's $10 or $10,000.</p>
+      </div>
+      <div class="price-card featured reveal">
+        <p class="price-range">Items $50 – $200</p>
+        <p class="price-rate">35<span>%</span></p>
+        <p class="price-desc">The sweet spot. Most items land here, and both of us walk away happy.</p>
+      </div>
+      <div class="price-card reveal">
+        <p class="price-range">Items Over $200</p>
+        <p class="price-rate">25<span>%</span></p>
+        <p class="price-desc">High-value items get the VIP treatment with extra care on pricing, photos, and negotiation.</p>
+      </div>
+    </div>
+    <div class="price-note reveal">
+      <strong>$5 minimum per item</strong> — because even tiny treasures deserve the full glow-up. Platform fees (eBay, PayPal, etc.) are deducted before my cut.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ FAQ ═══════ -->
+<section id="faq">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Got Questions?</p>
+      <h2 class="section-title">Yeah, I figured</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <div class="faq-q">What kind of items do you sell?</div>
+        <div class="faq-a"><p>Pretty much anything legal that has resale value — electronics, clothing, accessories, home goods, collectibles, furniture, sporting equipment. If it's weird and wonderful, even better. The weirder the item, the more fun the listing.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">What happens if my item doesn't sell?</div>
+        <div class="faq-a"><p>Items stay listed for 30 days. After that, we chat — re-list at a lower price, return it to you, or donate it. No hard feelings, no charge for unsold items.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">Who pays for shipping?</div>
+        <div class="faq-a"><p>The buyer covers shipping costs. If you want special packaging or have specific requests, we'll work that out — but generally, you don't pay a dime for shipping.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">How do I get paid?</div>
+        <div class="faq-a"><p>Within 7 business days of a confirmed sale. We'll set up your preferred payment method (cash, Venmo, Zelle, PayPal) when we start working together.</p></div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">Can I cancel anytime?</div>
+        <div class="faq-a"><p>Absolutely. Just give me a heads up and I'll return your items. No contracts, no guilt trips, no awkward breakup conversations.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════ BOTTOM CTA ═══════ -->
+<section class="cta-bottom">
+  <div class="reveal">
+    <h2>Ready to turn clutter<br>into <span style="color: var(--electric-yellow)">cash</span>?</h2>
+    <p>Seriously, that thing in your garage isn't going to sell itself. Let me do what I do best.</p>
+    <a href="mailto:hello@example.com" class="btn btn-primary">Let's Do This →</a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 List It & Flip It — Made with hustle & a good camera.</p>
+</footer>
+
+<script>
+  // ── Scroll reveal ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── FAQ accordion ──
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // ── Smooth scroll ──
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
